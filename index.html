@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no, viewport-fit=cover">
+    <title>動起來~~</title>
+
+    <!-- iOS Web App Fullscreen Support -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="動起來~~">
+    <meta name="format-detection" content="telephone=no">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts for Japanese Elegance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Noto Sans TC', 'sans-serif'],
+                        serif: ['Noto Serif TC', 'serif'],
+                    },
+                    colors: {
+                        washi: {
+                            50: '#FDFDFD',
+                            100: '#F7F8FA',
+                            200: '#EFEFF3',
+                            300: '#DFE2E8',
+                            400: '#C8CCD5',
+                        },
+                        sumi: {
+                            400: '#727B88',
+                            600: '#4D5663',
+                            700: '#3D4652',
+                            900: '#1E2530',
+                        },
+                        indigo: {
+                            50: '#F2F6FA',
+                            100: '#EBF1F8',
+                            200: '#CBE0F5',
+                            500: '#3B6A9C',
+                            600: '#244C78',
+                            700: '#1A3758',
+                            800: '#12263F',
+                        },
+                        matcha: {
+                            100: '#EAF3E8',
+                            500: '#52834E',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F4F5F8;
+            color: #1E2530;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        ::-webkit-scrollbar {
+            width: 0px;
+            height: 0px;
+        }
+        .washi-card {
+            background-color: #FFFFFF;
+            border: 1px solid #E4E7ED;
+            box-shadow: 0 4px 16px rgba(30, 37, 48, 0.03);
+            transition: all 0.2s ease-in-out;
+        }
+        .washi-card:hover {
+            box-shadow: 0 6px 20px rgba(30, 37, 48, 0.05);
+        }
+        .pt-safe {
+            padding-top: max(env(safe-area-inset-top, 16px), 16px);
+        }
+        .pb-safe {
+            padding-bottom: max(env(safe-area-inset-bottom, 24px), 24px);
+        }
+        .animate-pop {
+            animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .check-btn-active {
+            background-color: #244C78 !important;
+            color: #FFFFFF !important;
+            border-color: #244C78 !important;
+            box-shadow: 0 2px 8px rgba(36, 76, 120, 0.25);
+        }
+    </style>
+</head>
+
+<body class="min-h-full font-sans antialiased pb-safe flex flex-col justify-between">
+
+    <div>
+        <!-- Toast Notification Element -->
+        <div id="toastNotification" class="fixed top-20 left-1/2 -translate-x-1/2 bg-sumi-900/90 text-washi-50 text-xs px-5 py-2.5 rounded-full shadow-xl transition-all duration-300 opacity-0 pointer-events-none z-50 backdrop-blur flex items-center space-x-2">
+            <i id="toastIcon" class="fa-solid fa-circle-info text-indigo-200"></i>
+            <span id="toastText">訊息通知</span>
+        </div>
+
+        <header class="border-b border-washi-300 bg-washi-50/95 backdrop-blur sticky top-0 z-30 pt-safe transition-all duration-200">
+            <div class="max-w-2xl mx-auto px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md">
+                        <i class="fa-solid fa-person-running text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-serif text-lg font-bold text-indigo-700 tracking-wide">動起來~~</h1>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="openDataModal()" title="資料備份" class="w-8 h-8 rounded-full bg-washi-200 hover:bg-washi-300 text-sumi-600 flex items-center justify-center text-xs transition">
+                        <i class="fa-solid fa-database"></i>
+                    </button>
+                    <span id="countdownText" class="text-xs text-indigo-700 bg-indigo-100/80 border border-indigo-200 px-3 py-1 rounded-full font-medium shadow-sm">
+                        倒數 -- 天
+                    </span>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-2xl mx-auto px-4 sm:px-6 pt-4 space-y-5">
+
+            <!-- Navigation Tabs -->
+            <nav class="flex border-b border-washi-300 justify-between sm:justify-start sm:space-x-8 text-xs sm:text-sm font-medium bg-washi-50/50 p-1 rounded-xl">
+                <button onclick="switchTab('today')" id="tabBtn-today" class="tab-btn flex-1 sm:flex-none text-center pb-2.5 pt-1 border-b-2 border-indigo-600 text-indigo-600 transition">
+                    <i class="fa-solid fa-calendar-day mr-1 sm:inline hidden"></i>本日
+                </button>
+                <button onclick="switchTab('calendar')" id="tabBtn-calendar" class="tab-btn flex-1 sm:flex-none text-center pb-2.5 pt-1 border-b-2 border-transparent text-sumi-400 hover:text-sumi-700 transition">
+                    <i class="fa-regular fa-calendar-days mr-1 sm:inline hidden"></i>月曆
+                </button>
+                <button onclick="switchTab('log')" id="tabBtn-log" class="tab-btn flex-1 sm:flex-none text-center pb-2.5 pt-1 border-b-2 border-transparent text-sumi-400 hover:text-sumi-700 transition">
+                    <i class="fa-solid fa-chart-line mr-1 sm:inline hidden"></i>腰圍
+                </button>
+                <button onclick="switchTab('guide')" id="tabBtn-guide" class="tab-btn flex-1 sm:flex-none text-center pb-2.5 pt-1 border-b-2 border-transparent text-sumi-400 hover:text-sumi-700 transition">
+                    <i class="fa-solid fa-book-open mr-1 sm:inline hidden"></i>指南
+                </button>
+                <button onclick="switchTab('timer')" id="tabBtn-timer" class="tab-btn flex-1 sm:flex-none text-center pb-2.5 pt-1 border-b-2 border-transparent text-sumi-400 hover:text-sumi-700 transition">
+                    <i class="fa-solid fa-stopwatch mr-1 sm:inline hidden"></i>計時
+                </button>
+            </nav>
+
+            <!-- ==================== TAB 1: 本日課表 ==================== -->
+            <div id="tab-today" class="tab-content space-y-4 animate-pop">
+
+                <!-- Date Switcher Bar -->
+                <div class="flex items-center justify-between bg-white rounded-2xl p-3 border border-washi-300 shadow-sm">
+                    <button onclick="changeDate(-1)" class="flex items-center space-x-1 text-xs font-medium text-sumi-600 hover:text-indigo-600 transition bg-washi-100 hover:bg-indigo-50 px-3 py-1.5 rounded-xl">
+                        <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                        <span>前一日</span>
+                    </button>
+                    
+                    <div class="text-center">
+                        <div class="flex items-center justify-center space-x-1">
+                            <input type="date" id="selectedDateInput" min="2026-08-24" max="2026-12-31" onchange="onDateInputChange(this.value)" class="bg-transparent font-serif text-base font-bold text-sumi-900 focus:outline-none cursor-pointer text-center">
+                            <i class="fa-regular fa-pen-to-square text-xs text-sumi-400"></i>
+                        </div>
+                        <p id="selectedDateDayOfWeek" class="text-[11px] text-sumi-400 font-medium">星期一</p>
+                    </div>
+
+                    <button onclick="changeDate(1)" class="flex items-center space-x-1 text-xs font-medium text-sumi-600 hover:text-indigo-600 transition bg-washi-100 hover:bg-indigo-50 px-3 py-1.5 rounded-xl">
+                        <span>後一日</span>
+                        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    </button>
+                </div>
+
+                <!-- Program Banner Card -->
+                <div class="washi-card rounded-2xl p-4 border-l-4 border-l-indigo-600 relative overflow-hidden">
+                    <div class="flex items-center justify-between">
+                        <span id="dayTypeBadge" class="text-xs font-bold text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-md">
+                            胸腹專攻 A 日
+                        </span>
+                        <button onclick="toggleDayComplete()" id="btnCompleteDay" class="text-xs font-semibold px-3 py-1 rounded-xl transition flex items-center space-x-1 bg-washi-200 text-sumi-700 hover:bg-matcha-100 hover:text-matcha-500">
+                            <i class="fa-regular fa-circle-check"></i>
+                            <span id="btnCompleteDayText">標示今日完成</span>
+                        </button>
+                    </div>
+                    <h2 id="dayTypeTitle" class="font-serif text-base font-bold text-sumi-900 mt-2">深蹲 + 胸部伏地挺身 + 反向捲腹 + 棒式</h2>
+                    <p id="dayTypeDesc" class="text-xs text-sumi-400 mt-1 leading-relaxed">肚皮內臟脂肪、胸部與下腹專攻，不做到力竭。</p>
+                    
+                    <!-- Progress Bar for Current Day Sets -->
+                    <div class="mt-3 pt-2 border-t border-washi-200">
+                        <div class="flex justify-between text-[11px] text-sumi-400 mb-1">
+                            <span>組數達成進度</span>
+                            <span id="dayProgressPercent" class="font-semibold text-indigo-600">0%</span>
+                        </div>
+                        <div class="w-full bg-washi-200 h-2 rounded-full overflow-hidden">
+                            <div id="dayProgressBar" class="bg-indigo-600 h-full transition-all duration-300 w-0"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exercises Checklist Container -->
+                <div id="exerciseChecklist" class="space-y-3.5">
+                    <!-- Dynamically Inserted Exercises Cards -->
+                </div>
+
+            </div>
+
+            <!-- ==================== TAB 2: 月曆 View ==================== -->
+            <div id="tab-calendar" class="tab-content space-y-4 hidden">
+                <div class="washi-card rounded-2xl p-4 space-y-3">
+                    <div class="flex justify-between items-center text-xs text-sumi-700">
+                        <div>
+                            <span class="font-serif font-bold text-sumi-900 text-sm">2026/08/24 - 12/31 歷程</span>
+                        </div>
+                        <div class="flex space-x-3 text-[11px]">
+                            <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-indigo-600 inline-block mr-1"></span>完成</span>
+                            <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-washi-300 inline-block mr-1"></span>未完成</span>
+                        </div>
+                    </div>
+                    <!-- Streak stats -->
+                    <div class="grid grid-cols-2 gap-3 pt-1">
+                        <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-2.5 text-center">
+                            <span class="text-[10px] text-sumi-400 block">總完成天數</span>
+                            <span id="calendarCompletedDaysCount" class="font-serif text-lg font-bold text-indigo-600">0 天</span>
+                        </div>
+                        <div class="bg-matcha-100/50 border border-matcha-500/20 rounded-xl p-2.5 text-center">
+                            <span class="text-[10px] text-sumi-400 block">達成率</span>
+                            <span id="calendarCompletionRate" class="font-serif text-lg font-bold text-matcha-500">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calendar Months Container -->
+                <div id="calendarContainer" class="space-y-4">
+                    <!-- Dynamic Month & Weeks Rendered Here -->
+                </div>
+            </div>
+
+            <!-- ==================== TAB 3: 腰圍與體重登錄 ==================== -->
+            <div id="tab-log" class="tab-content space-y-4 hidden">
+                <div class="washi-card rounded-2xl p-5 space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h2 class="font-serif text-base font-bold text-sumi-900 flex items-center space-x-2">
+                            <i class="fa-solid fa-tape text-indigo-600"></i>
+                            <span>週量測登錄 (建議每週日空腹)</span>
+                        </h2>
+                        <span id="currentLogDateTag" class="text-[11px] text-indigo-600 bg-indigo-100 px-2 py-0.5 rounded font-medium"></span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="text-xs text-sumi-600 font-medium block mb-1">體重 (kg)</label>
+                            <div class="relative">
+                                <input type="number" step="0.1" id="logWeightInput" placeholder="例如: 58.0" class="w-full bg-washi-100 border border-washi-300 rounded-xl px-3 py-2 text-sm text-sumi-900 focus:outline-none focus:border-indigo-600 focus:bg-white transition">
+                                <span class="absolute right-3 top-2.5 text-xs text-sumi-400">kg</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-xs text-sumi-600 font-medium block mb-1">腰圍 (cm)</label>
+                            <div class="relative">
+                                <input type="number" step="0.5" id="logWaistInput" placeholder="例如: 82.0" class="w-full bg-washi-100 border border-washi-300 rounded-xl px-3 py-2 text-sm text-sumi-900 focus:outline-none focus:border-indigo-600 focus:bg-white transition">
+                                <span class="absolute right-3 top-2.5 text-xs text-sumi-400">cm</span>
+                            </div>
+                        </div>
+                        <div class="flex items-end">
+                            <button onclick="saveMeasurementLog()" class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-md transition flex items-center justify-center space-x-1">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                <span>儲存紀錄</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive SVG Trend Chart -->
+                <div class="washi-card rounded-2xl p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold text-sumi-700 flex items-center space-x-1.5">
+                            <i class="fa-solid fa-chart-area text-indigo-600"></i>
+                            <span>腰圍與體重變化趨勢</span>
+                        </h3>
+                        <div class="flex items-center space-x-3 text-[10px]">
+                            <span class="flex items-center"><span class="w-2.5 h-0.5 bg-indigo-600 mr-1"></span>腰圍 (cm)</span>
+                            <span class="flex items-center"><span class="w-2.5 h-0.5 bg-matcha-500 mr-1"></span>體重 (kg)</span>
+                        </div>
+                    </div>
+                    <div id="chartContainer" class="w-full h-44 bg-washi-50 border border-washi-200 rounded-xl p-2 relative flex items-center justify-center">
+                        <p class="text-xs text-sumi-400">登錄 2 筆以上數據後顯示趨勢圖表</p>
+                    </div>
+                </div>
+
+                <!-- Measurement History Table -->
+                <div class="washi-card rounded-2xl p-5 space-y-3">
+                    <h3 class="text-xs font-bold text-sumi-700">腰圍與體重歷史紀錄</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead>
+                                <tr class="border-b border-washi-300 text-sumi-400 font-medium">
+                                    <th class="py-2.5">日期</th>
+                                    <th class="py-2.5">體重 (kg)</th>
+                                    <th class="py-2.5">腰圍 (cm)</th>
+                                    <th class="py-2.5 text-right">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="measurementTableBody" class="divide-y divide-washi-200">
+                                <!-- Dynamic Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== TAB 4: 動作指南 ==================== -->
+            <div id="tab-guide" class="tab-content space-y-3.5 hidden">
+                <div class="washi-card rounded-2xl p-4 space-y-1.5 border-l-4 border-l-indigo-600">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-xs">1</span>
+                        <h3 class="font-bold text-sumi-900 text-sm">深蹲 (Squats) - 消肚皮內臟脂肪</h3>
+                    </div>
+                    <p class="text-xs text-sumi-600 leading-relaxed pl-8">
+                        <strong>動作要領：</strong>雙腳與肩同寬，下蹲 3 秒、站起 1 秒。保持胸口挺起，膝蓋朝向腳尖方向。<br>
+                        <strong>核心效益：</strong>激活全身最大肌群（大腿與臀部），提高胰島素敏感度，加速消耗肚皮深層內臟脂肪。
+                    </p>
+                </div>
+
+                <div class="washi-card rounded-2xl p-4 space-y-1.5 border-l-4 border-l-indigo-600">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-xs">2</span>
+                        <h3 class="font-bold text-sumi-900 text-sm">胸部伏地挺身 / 跪姿 - 改善胸部與身型</h3>
+                    </div>
+                    <p class="text-xs text-sumi-600 leading-relaxed pl-8">
+                        <strong>動作要領：</strong>手掌部位於胸口兩側下方，向下時手肘呈 45 度角，向上推時胸肌集中夾緊。<br>
+                        <strong>調整建議：</strong>初學者全程可使用雙膝著地的「跪姿伏地挺身」，重點在於胸肌感受度非體重負荷。
+                    </p>
+                </div>
+
+                <div class="washi-card rounded-2xl p-4 space-y-1.5 border-l-4 border-l-indigo-600">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-xs">3</span>
+                        <h3 class="font-bold text-sumi-900 text-sm">反向捲腹 (Reverse Crunch) - 直擊頑固下腹</h3>
+                    </div>
+                    <p class="text-xs text-sumi-600 leading-relaxed pl-8">
+                        <strong>動作要領：</strong>平躺屈膝，由「下腹發力」將臀部微微抬離地面 2-3cm，放下時慢放 3 秒不落地。<br>
+                        <strong>避免誤區：</strong>切勿靠擺動雙腿的慣性帶動，注意力全神貫注於下腹部的收縮與控制。
+                    </p>
+                </div>
+
+                <div class="washi-card rounded-2xl p-4 space-y-1.5 border-l-4 border-l-indigo-600">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-xs">4</span>
+                        <h3 class="font-bold text-sumi-900 text-sm">棒式深吐氣 (Plank) - 收緊肚皮內束腹帶</h3>
+                    </div>
+                    <p class="text-xs text-sumi-600 leading-relaxed pl-8">
+                        <strong>動作要領：</strong>前臂撐地保持身體呈一直線。撐體時持續進行「深度吐氣」，肚臍向脊椎方向極限縮緊。<br>
+                        <strong>核心效益：</strong>強化腹橫肌（天然束腹帶），有效減少腰圍，讓肚皮向內平貼。
+                    </p>
+                </div>
+
+                <div class="washi-card rounded-2xl p-4 space-y-1.5 border-l-4 border-l-matcha-500">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-6 h-6 rounded-full bg-matcha-100 text-matcha-500 font-bold flex items-center justify-center text-xs">5</span>
+                        <h3 class="font-bold text-sumi-900 text-sm">輕鬆超慢跑 (Low Intensity Jogging)</h3>
+                    </div>
+                    <p class="text-xs text-sumi-600 leading-relaxed pl-8">
+                        <strong>動作要領：</strong>保持「能輕鬆說話」的極低心率速度，小步幅、高步頻。<br>
+                        <strong>核心效益：</strong>於 B 日搭配實施，能極大化脂肪氧化效率，針對下腹脂肪達到最佳消減效果。
+                    </p>
+                </div>
+            </div>
+
+            <!-- ==================== TAB 5: 計時器 ==================== -->
+            <div id="tab-timer" class="tab-content space-y-4 hidden">
+                <div class="washi-card rounded-2xl p-8 text-center space-y-6 max-w-sm mx-auto shadow-sm">
+                    <div class="flex justify-between items-center text-xs text-sumi-400">
+                        <span><i class="fa-solid fa-hourglass-half mr-1"></i>組間休息計時器</span>
+                        <button onclick="toggleAudioMute()" id="btnMuteToggle" class="text-sumi-600 hover:text-indigo-600">
+                            <i class="fa-solid fa-volume-high"></i> 音效開啟
+                        </button>
+                    </div>
+
+                    <!-- Circular Progress/Timer Display -->
+                    <div class="relative w-48 h-48 mx-auto flex items-center justify-center">
+                        <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="44" stroke="#EFEFF3" stroke-width="8" fill="none" />
+                            <circle id="timerRing" cx="50" cy="50" r="44" stroke="#3B6A9C" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="0" class="transition-all duration-300" />
+                        </svg>
+                        <div class="absolute flex flex-col items-center">
+                            <div id="timerDisplay" class="font-serif text-5xl font-bold text-indigo-600 tracking-wider">00:45</div>
+                            <span id="timerPresetLabel" class="text-[10px] text-sumi-400 mt-1">預設 45 秒</span>
+                        </div>
+                    </div>
+
+                    <!-- Preset Seconds Buttons -->
+                    <div class="grid grid-cols-4 gap-2">
+                        <button onclick="setTimerSeconds(30)" class="py-2 bg-washi-200 hover:bg-indigo-100 hover:text-indigo-700 text-sumi-700 text-xs font-semibold rounded-xl transition">30秒</button>
+                        <button onclick="setTimerSeconds(45)" class="py-2 bg-washi-200 hover:bg-indigo-100 hover:text-indigo-700 text-sumi-700 text-xs font-semibold rounded-xl transition">45秒</button>
+                        <button onclick="setTimerSeconds(60)" class="py-2 bg-washi-200 hover:bg-indigo-100 hover:text-indigo-700 text-sumi-700 text-xs font-semibold rounded-xl transition">60秒</button>
+                        <button onclick="setTimerSeconds(90)" class="py-2 bg-washi-200 hover:bg-indigo-100 hover:text-indigo-700 text-sumi-700 text-xs font-semibold rounded-xl transition">90秒</button>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="pt-2 flex justify-center space-x-3">
+                        <button id="btnStartTimer" onclick="toggleTimer()" class="px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-md transition flex items-center space-x-2">
+                            <i id="btnStartTimerIcon" class="fa-solid fa-play"></i>
+                            <span id="btnStartTimerText">開始計時</span>
+                        </button>
+                        <button onclick="resetTimer()" class="px-4 py-3 bg-washi-200 hover:bg-washi-300 text-sumi-700 text-xs font-semibold rounded-xl transition" title="重置">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Modal: Data Backup & Sync -->
+    <div id="dataModal" class="fixed inset-0 bg-sumi-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-200">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-washi-200 pb-3">
+                <h3 class="font-serif font-bold text-base text-sumi-900">資料備份與管理</h3>
+                <button onclick="closeDataModal()" class="text-sumi-400 hover:text-sumi-900 text-sm">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <p class="text-xs text-sumi-600 leading-relaxed">
+                您的運動紀錄預設儲存於瀏覽器 LocalStorage 中。您隨時可以匯出 JSON 備份檔，或匯入至其他裝置。
+            </p>
+
+            <div class="space-y-2 pt-1">
+                <button onclick="exportDataJSON()" class="w-full py-2.5 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-indigo-700 font-bold text-xs rounded-xl flex items-center justify-center space-x-2 transition">
+                    <i class="fa-solid fa-download"></i>
+                    <span>匯出紀錄備份 (.json)</span>
+                </button>
+
+                <label class="w-full py-2.5 bg-washi-100 border border-washi-300 hover:bg-washi-200 text-sumi-700 font-bold text-xs rounded-xl flex items-center justify-center space-x-2 transition cursor-pointer">
+                    <i class="fa-solid fa-upload"></i>
+                    <span>匯入紀錄檔 (.json)</span>
+                    <input type="file" accept=".json" onchange="importDataJSON(event)" class="hidden">
+                </label>
+            </div>
+
+            <div class="pt-2 border-t border-washi-200 flex justify-between items-center">
+                <button onclick="resetAllDataDataConfirm()" class="text-xs text-red-500 hover:underline">
+                    重置所有紀錄
+                </button>
+                <button onclick="closeDataModal()" class="px-4 py-1.5 bg-washi-200 text-sumi-700 text-xs font-semibold rounded-xl">
+                    關閉
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="max-w-2xl mx-auto px-6 py-6 text-center text-[11px] text-sumi-400">
+        動起來~~ 🏋️‍♂️
+    </footer>
+
+    <script>
+        // Constants
+        const START_DATE = "2026-08-24";
+        const END_DATE = "2026-12-31";
+        const STORAGE_KEY = "workout_tracker_jp_aizome_data_v2";
+
+        // Main State
+        let appData = {
+            logs: {},
+            measurements: [
+                { date: "2026-08-24", weight: 58.0, waist: 82.0 }
+            ]
+        };
+
+        let currentDateStr = START_DATE;
+        let timerInterval = null;
+        let timerTotalSeconds = 45;
+        let timerRemainingSeconds = 45;
+        let isTimerRunning = false;
+        let isAudioMuted = false;
+
+        // Exercise Definitions
+        const EXERCISES_TYPE_A = [
+            { id: "squat", name: "1. 深蹲 (消肚皮脂肪)", desc: "下蹲慢放 3 秒，激活全身最大肌群", sets: 4, target: "15~20下" },
+            { id: "pushup", name: "2. 胸部伏地挺身 / 跪姿", desc: "手掌置於胸口兩側，夾緊胸肌向上", sets: 4, target: "12~15下" },
+            { id: "reverse_crunch", name: "3. 反向捲腹 (直擊下腹)", desc: "下腹發力抬臀 2-3cm，慢放 3 秒", sets: 4, target: "12~15下" },
+            { id: "plank", name: "4. 棒式深吐氣 (平貼肚皮)", desc: "深吐氣縮肚臍至脊椎，緊縮腹橫肌", sets: 4, target: "40~50秒" }
+        ];
+
+        const EXERCISES_TYPE_B = [
+            { id: "squat", name: "1. 深蹲 (消肚皮脂肪)", desc: "下蹲慢放 3 秒，激活全身最大肌群", sets: 4, target: "15~20下" },
+            { id: "pushup", name: "2. 胸部伏地挺身 / 跪姿", desc: "手掌置於胸口兩側，夾緊胸肌向上", sets: 4, target: "12~15下" },
+            { id: "reverse_crunch", name: "3. 反向捲腹 (直擊下腹)", desc: "下腹發力抬臀 2-3cm，慢放 3 秒", sets: 4, target: "12~15下" },
+            { id: "slow_jog", name: "4. 輕鬆超慢跑", desc: "維持輕鬆對話速度，低心率燃脂", sets: 1, target: "3公里" }
+        ];
+
+        const EXERCISES_TYPE_SUN = [
+            { id: "stretch", name: "1. 全身靜態肌肉拉伸", desc: "深呼吸伸展腿部、胸部與腹部，降低皮質醇", sets: 1, target: "15分鐘" },
+            { id: "breathing", name: "2. 腹式呼吸激活", desc: "極限深度吐氣縮緊下腹，收束核心腹橫肌", sets: 1, target: "5分鐘" }
+        ];
+
+        window.onload = function() {
+            try {
+                loadFromLocalStorage();
+                setInitialCurrentDate();
+                updateHeaderStats();
+                renderCurrentDateChecklist();
+                renderMeasurementTable();
+                renderTrendChart();
+                updateTimerDisplay();
+            } catch (err) {
+                console.error("Initialization error:", err);
+            }
+        };
+
+        // Local Storage Methods
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (parsed.logs) appData.logs = parsed.logs;
+                    if (parsed.measurements) appData.measurements = parsed.measurements;
+                } catch(e) {
+                    console.error("Error loading saved data", e);
+                }
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            updateHeaderStats();
+        }
+
+        // Safe DOM setter helper
+        function safeSetText(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text;
+        }
+
+        // Toast Feedback System
+        function showToast(message, iconClass = "fa-circle-info") {
+            const toast = document.getElementById("toastNotification");
+            const text = document.getElementById("toastText");
+            const icon = document.getElementById("toastIcon");
+
+            if (text) text.textContent = message;
+            if (icon) icon.className = `fa-solid ${iconClass} text-indigo-200`;
+
+            if (toast) {
+                toast.classList.remove("opacity-0", "pointer-events-none");
+                toast.classList.add("opacity-100");
+
+                setTimeout(() => {
+                    toast.classList.remove("opacity-100");
+                    toast.classList.add("opacity-0", "pointer-events-none");
+                }, 2500);
+            }
+        }
+
+        function setInitialCurrentDate() {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            const formattedToday = `${yyyy}-${mm}-${dd}`;
+
+            if (formattedToday >= START_DATE && formattedToday <= END_DATE) {
+                currentDateStr = formattedToday;
+            } else {
+                currentDateStr = START_DATE;
+            }
+            
+            const dateInput = document.getElementById("selectedDateInput");
+            if (dateInput) dateInput.value = currentDateStr;
+            safeSetText("currentLogDateTag", currentDateStr);
+        }
+
+        function getDayOfWeekText(dateStr) {
+            const date = new Date(dateStr + "T00:00:00");
+            const days = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+            return days[date.getDay()];
+        }
+
+        function getDayTypeInfo(dateStr) {
+            const date = new Date(dateStr + "T00:00:00");
+            const day = date.getDay();
+
+            if (day === 0) {
+                return {
+                    badge: "週日：復原與測量",
+                    title: "肌肉修復與靜態拉伸",
+                    desc: "今日做全身拉伸與腹式呼吸，放鬆副交感神經，並於空腹量測腰圍與體重。",
+                    exercises: EXERCISES_TYPE_SUN
+                };
+            } else if (day === 1 || day === 3 || day === 5) {
+                return {
+                    badge: "胸腹專攻 A 日",
+                    title: "深蹲 + 胸肌伏地挺身 + 反向捲腹 + 棒式",
+                    desc: "涵蓋肚皮內臟脂肪、胸部與頑固下腹肌肉群強化。",
+                    exercises: EXERCISES_TYPE_A
+                };
+            } else {
+                return {
+                    badge: "胸腹專攻 B 日",
+                    title: "深蹲 + 胸肌伏地挺身 + 反向捲腹 + 超慢跑",
+                    desc: "配合低心率超慢跑，極大化下腹與肚皮燃脂效率。",
+                    exercises: EXERCISES_TYPE_B
+                };
+            }
+        }
+
+        function renderCurrentDateChecklist() {
+            const dateInput = document.getElementById("selectedDateInput");
+            if (dateInput) dateInput.value = currentDateStr;
+
+            safeSetText("selectedDateDayOfWeek", getDayOfWeekText(currentDateStr));
+            safeSetText("currentLogDateTag", currentDateStr);
+
+            const dayInfo = getDayTypeInfo(currentDateStr);
+            safeSetText("dayTypeBadge", dayInfo.badge);
+            safeSetText("dayTypeTitle", dayInfo.title);
+            safeSetText("dayTypeDesc", dayInfo.desc);
+
+            const dayLog = appData.logs[currentDateStr] || { completed: false, sets: {} };
+
+            const btnCompleteText = document.getElementById("btnCompleteDayText");
+            const btnComplete = document.getElementById("btnCompleteDay");
+
+            if (btnCompleteText && btnComplete) {
+                if (dayLog.completed) {
+                    btnCompleteText.textContent = "已標示完成";
+                    btnComplete.className = "text-xs font-semibold px-3 py-1 rounded-xl transition flex items-center space-x-1 bg-matcha-500 text-white shadow-sm";
+                } else {
+                    btnCompleteText.textContent = "標示今日完成";
+                    btnComplete.className = "text-xs font-semibold px-3 py-1 rounded-xl transition flex items-center space-x-1 bg-washi-200 text-sumi-700 hover:bg-matcha-100 hover:text-matcha-500";
+                }
+            }
+
+            const container = document.getElementById("exerciseChecklist");
+            if (!container) return;
+
+            container.innerHTML = "";
+
+            let totalSetsCount = 0;
+            let checkedSetsCount = 0;
+
+            dayInfo.exercises.forEach(ex => {
+                const card = document.createElement("div");
+                card.className = "washi-card rounded-2xl p-4 space-y-3";
+
+                let checkboxesHtml = "";
+                for (let i = 1; i <= ex.sets; i++) {
+                    totalSetsCount++;
+                    const checkKey = `${ex.id}_set_${i}`;
+                    const isChecked = dayLog.sets && dayLog.sets[checkKey] ? true : false;
+                    if (isChecked) checkedSetsCount++;
+
+                    checkboxesHtml += `
+                        <button onclick="toggleSetCheck('${ex.id}', ${i})" class="py-2.5 rounded-xl border text-xs font-semibold transition flex items-center justify-center space-x-1 ${isChecked ? 'check-btn-active' : 'bg-washi-100 text-sumi-600 border-washi-300 hover:bg-washi-200'}">
+                            <i class="fa-solid ${isChecked ? 'fa-check' : 'fa-plus text-[10px]'}"></i>
+                            <span>第 ${i} 組</span>
+                        </button>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <span class="text-sm font-bold text-sumi-900 block">${ex.name}</span>
+                            <span class="text-[11px] text-sumi-400 font-light block mt-0.5">${ex.desc}</span>
+                        </div>
+                        <span class="text-xs font-medium text-indigo-600 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-md whitespace-nowrap ml-2">${ex.target}</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                        ${checkboxesHtml}
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+
+            // Calculate progress bar percentage
+            const progressPercent = totalSetsCount > 0 ? Math.round((checkedSetsCount / totalSetsCount) * 100) : 0;
+            safeSetText("dayProgressPercent", `${progressPercent}%`);
+            
+            const progressBar = document.getElementById("dayProgressBar");
+            if (progressBar) progressBar.style.width = `${progressPercent}%`;
+        }
+
+        function toggleSetCheck(exerciseId, setIndex) {
+            if (!appData.logs[currentDateStr]) {
+                appData.logs[currentDateStr] = { completed: false, sets: {} };
+            }
+            if (!appData.logs[currentDateStr].sets) {
+                appData.logs[currentDateStr].sets = {};
+            }
+
+            const checkKey = `${exerciseId}_set_${setIndex}`;
+            const currentState = appData.logs[currentDateStr].sets[checkKey] || false;
+            appData.logs[currentDateStr].sets[checkKey] = !currentState;
+
+            const dayInfo = getDayTypeInfo(currentDateStr);
+            let totalSets = 0;
+            let finishedSets = 0;
+
+            dayInfo.exercises.forEach(ex => {
+                for (let i = 1; i <= ex.sets; i++) {
+                    totalSets++;
+                    const key = `${ex.id}_set_${i}`;
+                    if (appData.logs[currentDateStr].sets[key]) finishedSets++;
+                }
+            });
+
+            if (finishedSets === totalSets && totalSets > 0) {
+                appData.logs[currentDateStr].completed = true;
+            }
+
+            saveData();
+            renderCurrentDateChecklist();
+        }
+
+        function toggleDayComplete() {
+            if (!appData.logs[currentDateStr]) {
+                appData.logs[currentDateStr] = { completed: false, sets: {} };
+            }
+            const currentState = appData.logs[currentDateStr].completed;
+            appData.logs[currentDateStr].completed = !currentState;
+
+            saveData();
+            renderCurrentDateChecklist();
+            showToast(appData.logs[currentDateStr].completed ? "已標示今日運動完成！" : "已取消今日完成狀態", "fa-circle-check");
+        }
+
+        function onDateInputChange(newDate) {
+            if (newDate >= START_DATE && newDate <= END_DATE) {
+                currentDateStr = newDate;
+                renderCurrentDateChecklist();
+            } else {
+                showToast("超出計畫日期範圍 (2026/08/24 ~ 12/31)", "fa-triangle-exclamation");
+                const dateInput = document.getElementById("selectedDateInput");
+                if (dateInput) dateInput.value = currentDateStr;
+            }
+        }
+
+        function changeDate(offsetDays) {
+            const current = new Date(currentDateStr + "T00:00:00");
+            current.setDate(current.getDate() + offsetDays);
+
+            const yyyy = current.getFullYear();
+            const mm = String(current.getMonth() + 1).padStart(2, '0');
+            const dd = String(current.getDate()).padStart(2, '0');
+            const targetStr = `${yyyy}-${mm}-${dd}`;
+
+            if (targetStr >= START_DATE && targetStr <= END_DATE) {
+                currentDateStr = targetStr;
+                renderCurrentDateChecklist();
+            } else {
+                showToast("已達計畫範圍極限", "fa-hand");
+            }
+        }
+
+        function renderCalendarView() {
+            const container = document.getElementById("calendarContainer");
+            if (!container) return;
+            container.innerHTML = "";
+
+            let currentDate = new Date(START_DATE + "T00:00:00");
+            const endDate = new Date(END_DATE + "T00:00:00");
+
+            let totalPlanDays = 0;
+            let totalCompletedDays = 0;
+
+            let monthsMap = {};
+
+            while (currentDate <= endDate) {
+                const yyyy = currentDate.getFullYear();
+                const mm = String(currentDate.getMonth() + 1).padStart(2, '0');
+                const dd = String(currentDate.getDate()).padStart(2, '0');
+                const dateStr = `${yyyy}-${mm}-${dd}`;
+                const monthKey = `${yyyy}年 ${mm}月`;
+
+                if (!monthsMap[monthKey]) monthsMap[monthKey] = [];
+
+                const dayLog = appData.logs[dateStr] || {};
+                const isCompleted = dayLog.completed || false;
+
+                totalPlanDays++;
+                if (isCompleted) totalCompletedDays++;
+
+                monthsMap[monthKey].push({
+                    dateStr: dateStr,
+                    dayNum: parseInt(dd, 10),
+                    isCompleted: isCompleted,
+                    dayOfWeek: currentDate.getDay()
+                });
+
+                currentDate.setDate(currentDate.getDate() + 1);
+            }
+
+            safeSetText("calendarCompletedDaysCount", `${totalCompletedDays} 天`);
+            const rate = totalPlanDays > 0 ? Math.round((totalCompletedDays / totalPlanDays) * 100) : 0;
+            safeSetText("calendarCompletionRate", `${rate}%`);
+
+            Object.keys(monthsMap).forEach(monthName => {
+                const monthCard = document.createElement("div");
+                monthCard.className = "washi-card rounded-2xl p-4 space-y-3";
+
+                const daysList = monthsMap[monthName];
+
+                let daysGridHtml = "";
+                daysList.forEach(item => {
+                    const isSelected = item.dateStr === currentDateStr;
+                    daysGridHtml += `
+                        <button onclick="selectDateFromCalendar('${item.dateStr}')" title="${item.dateStr}" class="h-8 rounded-xl flex flex-col items-center justify-center text-xs font-semibold transition relative ${item.isCompleted ? 'bg-indigo-600 text-white shadow-sm' : 'bg-washi-100 text-sumi-600 hover:bg-washi-200'} ${isSelected ? 'ring-2 ring-indigo-500 ring-offset-1' : ''}">
+                            <span>${item.dayNum}</span>
+                        </button>
+                    `;
+                });
+
+                monthCard.innerHTML = `
+                    <div class="flex justify-between items-center border-b border-washi-200 pb-2">
+                        <span class="font-serif font-bold text-sm text-sumi-900">${monthName}</span>
+                        <span class="text-[11px] text-sumi-400 font-medium">共 ${daysList.length} 天</span>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1.5 pt-1">
+                        ${daysGridHtml}
+                    </div>
+                `;
+
+                container.appendChild(monthCard);
+            });
+        }
+
+        function selectDateFromCalendar(dateStr) {
+            currentDateStr = dateStr;
+            switchTab('today');
+            renderCurrentDateChecklist();
+            showToast(`已切換至 ${dateStr}`);
+        }
+
+        function saveMeasurementLog() {
+            const dateVal = currentDateStr;
+            const weightInput = document.getElementById("logWeightInput");
+            const waistInput = document.getElementById("logWaistInput");
+
+            const weightVal = parseFloat(weightInput ? weightInput.value : "");
+            const waistVal = parseFloat(waistInput ? waistInput.value : "");
+
+            if (isNaN(weightVal) && isNaN(waistVal)) {
+                showToast("請至少填寫體重或腰圍數值", "fa-triangle-exclamation");
+                return;
+            }
+
+            const existingIndex = appData.measurements.findIndex(m => m.date === dateVal);
+            const newRecord = {
+                date: dateVal,
+                weight: !isNaN(weightVal) ? weightVal : (existingIndex >= 0 ? appData.measurements[existingIndex].weight : 58.0),
+                waist: !isNaN(waistVal) ? waistVal : (existingIndex >= 0 ? appData.measurements[existingIndex].waist : 82.0)
+            };
+
+            if (existingIndex >= 0) {
+                appData.measurements[existingIndex] = newRecord;
+            } else {
+                appData.measurements.push(newRecord);
+            }
+
+            appData.measurements.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            saveData();
+            renderMeasurementTable();
+            renderTrendChart();
+            showToast("腰圍體重數據已儲存！", "fa-circle-check");
+
+            if (weightInput) weightInput.value = "";
+            if (waistInput) waistInput.value = "";
+        }
+
+        function deleteMeasurement(index) {
+            appData.measurements.splice(index, 1);
+            saveData();
+            renderMeasurementTable();
+            renderTrendChart();
+            showToast("紀錄已刪除");
+        }
+
+        function renderMeasurementTable() {
+            const tbody = document.getElementById("measurementTableBody");
+            if (!tbody) return;
+            tbody.innerHTML = "";
+
+            if (appData.measurements.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-sumi-400">目前尚無量測紀錄</td></tr>`;
+                return;
+            }
+
+            [...appData.measurements].reverse().forEach((m, idx) => {
+                const originalIdx = appData.measurements.length - 1 - idx;
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-washi-100 transition";
+                tr.innerHTML = `
+                    <td class="py-2.5 font-medium text-sumi-900">${m.date}</td>
+                    <td class="py-2.5 text-matcha-500 font-semibold">${m.weight ? m.weight.toFixed(1) : '--'} kg</td>
+                    <td class="py-2.5 text-indigo-600 font-bold">${m.waist ? m.waist.toFixed(1) : '--'} cm</td>
+                    <td class="py-2.5 text-right">
+                        <button onclick="deleteMeasurement(${originalIdx})" class="text-sumi-400 hover:text-red-500 p-1 transition" title="刪除">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderTrendChart() {
+            const chartBox = document.getElementById("chartContainer");
+            if (!chartBox) return;
+
+            const data = appData.measurements;
+
+            if (!data || data.length < 2) {
+                chartBox.innerHTML = `<p class="text-xs text-sumi-400">請登錄 2 筆以上數據以產生變化趨勢線</p>`;
+                return;
+            }
+
+            const width = 320;
+            const height = 140;
+            const padding = 20;
+
+            const waistValues = data.map(d => d.waist);
+            const weightValues = data.map(d => d.weight);
+
+            const minWaist = Math.min(...waistValues) - 1;
+            const maxWaist = Math.max(...waistValues) + 1;
+            const minWeight = Math.min(...weightValues) - 1;
+            const maxWeight = Math.max(...weightValues) + 1;
+
+            const getX = (i) => padding + (i / (data.length - 1)) * (width - padding * 2);
+            const getWaistY = (val) => height - padding - ((val - minWaist) / (maxWaist - minWaist || 1)) * (height - padding * 2);
+            const getWeightY = (val) => height - padding - ((val - minWeight) / (maxWeight - minWeight || 1)) * (height - padding * 2);
+
+            let waistPoints = data.map((d, i) => `${getX(i)},${getWaistY(d.waist)}`).join(" ");
+            let weightPoints = data.map((d, i) => `${getX(i)},${getWeightY(d.weight)}`).join(" ");
+
+            let dotsHtml = "";
+            data.forEach((d, i) => {
+                const x = getX(i);
+                const wy = getWaistY(d.waist);
+                const weightY = getWeightY(d.weight);
+
+                dotsHtml += `<circle cx="${x}" cy="${wy}" r="3.5" fill="#244C78" />`;
+                dotsHtml += `<circle cx="${x}" cy="${weightY}" r="3.5" fill="#52834E" />`;
+            });
+
+            chartBox.innerHTML = `
+                <svg viewBox="0 0 ${width} ${height}" class="w-full h-full overflow-visible">
+                    <line x1="${padding}" y1="${padding}" x2="${width - padding}" y2="${padding}" stroke="#EFEFF3" stroke-dasharray="2" />
+                    <line x1="${padding}" y1="${height/2}" x2="${width - padding}" y2="${height/2}" stroke="#EFEFF3" stroke-dasharray="2" />
+                    <line x1="${padding}" y1="${height - padding}" x2="${width - padding}" y2="${height - padding}" stroke="#EFEFF3" stroke-dasharray="2" />
+
+                    <polyline fill="none" stroke="#244C78" stroke-width="2.5" points="${waistPoints}" stroke-linecap="round" stroke-linejoin="round" />
+                    <polyline fill="none" stroke="#52834E" stroke-width="2.5" points="${weightPoints}" stroke-linecap="round" stroke-linejoin="round" />
+
+                    ${dotsHtml}
+                </svg>
+            `;
+        }
+
+        function updateHeaderStats() {
+            const targetDate = new Date(END_DATE + "T23:59:59");
+            const now = new Date();
+            const diffTime = targetDate - now;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            safeSetText("countdownText", `倒數 ${diffDays > 0 ? diffDays : 0} 天`);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+            document.querySelectorAll(".tab-btn").forEach(el => {
+                el.className = "tab-btn flex-1 sm:flex-none text-center pb-2.5 pt-1 border-b-2 border-transparent text-sumi-400 hover:text-sumi-700 transition";
+            });
+
+            const targetTab = document.getElementById(`tab-${tabId}`);
+            if (targetTab) targetTab.classList.remove("hidden");
+
+            const activeBtn = document.getElementById(`tabBtn-${tabId}`);
+            if (activeBtn) activeBtn.className = "tab-btn flex-1 sm:flex-none text-center pb-2.5 pt-1 border-b-2 border-indigo-600 text-indigo-600 font-bold transition";
+
+            if (tabId === 'calendar') renderCalendarView();
+            if (tabId === 'log') {
+                renderMeasurementTable();
+                renderTrendChart();
+            }
+        }
+
+        function setTimerSeconds(sec) {
+            resetTimer();
+            timerTotalSeconds = sec;
+            timerRemainingSeconds = sec;
+            safeSetText("timerPresetLabel", `預設 ${sec} 秒`);
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timerRemainingSeconds / 60);
+            const secs = timerRemainingSeconds % 60;
+            safeSetText("timerDisplay", `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`);
+
+            const ring = document.getElementById("timerRing");
+            if (ring) {
+                const circumference = 276.46;
+                const offset = circumference - (timerRemainingSeconds / timerTotalSeconds) * circumference;
+                ring.style.strokeDashoffset = isNaN(offset) ? 0 : offset;
+            }
+        }
+
+        function toggleTimer() {
+            if (isTimerRunning) {
+                pauseTimer();
+            } else {
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            if (timerRemainingSeconds <= 0) resetTimer();
+            isTimerRunning = true;
+            
+            safeSetText("btnStartTimerText", "暫停");
+            const icon = document.getElementById("btnStartTimerIcon");
+            if (icon) icon.className = "fa-solid fa-pause";
+
+            timerInterval = setInterval(() => {
+                timerRemainingSeconds--;
+                updateTimerDisplay();
+
+                if (timerRemainingSeconds <= 0) {
+                    pauseTimer();
+                    playTimerBeep();
+                    showToast("⏱️ 休息時間結束！準備下一組動作！", "fa-stopwatch");
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            isTimerRunning = false;
+            clearInterval(timerInterval);
+            safeSetText("btnStartTimerText", "繼續");
+            const icon = document.getElementById("btnStartTimerIcon");
+            if (icon) icon.className = "fa-solid fa-play";
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timerRemainingSeconds = timerTotalSeconds;
+            safeSetText("btnStartTimerText", "開始計時");
+            const icon = document.getElementById("btnStartTimerIcon");
+            if (icon) icon.className = "fa-solid fa-play";
+            updateTimerDisplay();
+        }
+
+        function toggleAudioMute() {
+            isAudioMuted = !isAudioMuted;
+            const btn = document.getElementById("btnMuteToggle");
+            if (btn) {
+                btn.innerHTML = isAudioMuted 
+                    ? `<i class="fa-solid fa-volume-xmark"></i> 音效靜音` 
+                    : `<i class="fa-solid fa-volume-high"></i> 音效開啟`;
+            }
+        }
+
+        function playTimerBeep() {
+            if (isAudioMuted) return;
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.8);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.8);
+            } catch(e) {
+                console.log("Audio play blocked", e);
+            }
+        }
+
+        function openDataModal() {
+            const modal = document.getElementById("dataModal");
+            if (!modal) return;
+            modal.classList.remove("hidden");
+            setTimeout(() => modal.classList.remove("opacity-0"), 10);
+        }
+
+        function closeDataModal() {
+            const modal = document.getElementById("dataModal");
+            if (!modal) return;
+            modal.classList.add("opacity-0");
+            setTimeout(() => modal.classList.add("hidden"), 200);
+        }
+
+        function exportDataJSON() {
+            const jsonStr = JSON.stringify(appData, null, 2);
+            const blob = new Blob([jsonStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `動起來_紀錄備份_${currentDateStr}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("備份檔已開始下載", "fa-download");
+        }
+
+        function importDataJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported.logs || imported.measurements) {
+                        appData = imported;
+                        saveData();
+                        renderCurrentDateChecklist();
+                        renderMeasurementTable();
+                        renderTrendChart();
+                        closeDataModal();
+                        showToast("紀錄已順利匯入並同步！", "fa-circle-check");
+                    } else {
+                        showToast("無效的備份檔案格式", "fa-triangle-exclamation");
+                    }
+                } catch(err) {
+                    showToast("檔案讀取失敗", "fa-triangle-exclamation");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetAllDataDataConfirm() {
+            if (window.confirm("確定要清除所有訓練與腰圍紀錄嗎？此動作無法復原。")) {
+                localStorage.removeItem(STORAGE_KEY);
+                appData = { logs: {}, measurements: [] };
+                saveData();
+                renderCurrentDateChecklist();
+                renderMeasurementTable();
+                renderTrendChart();
+                closeDataModal();
+                showToast("所有紀錄已重置");
+            }
+        }
+    </script>
+</body>
+</html>
